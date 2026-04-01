@@ -7,5 +7,6 @@ import java.lang.annotation.Target;
 
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
-public @interface AuditSignIn {
+public @interface AuditStateChange {
+    String action() default "AUTO_LOG";
 }

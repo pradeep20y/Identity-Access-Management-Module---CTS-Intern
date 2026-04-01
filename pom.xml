@@ -86,11 +86,12 @@
 			<version>0.13.0</version>
 			<scope>runtime</scope>
 		</dependency>
+
+
         <!-- Source: https://mvnrepository.com/artifact/org.springframework/spring-aop -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-aop</artifactId>
-            <version>7.0.5</version>
             <scope>compile</scope>
         </dependency>
 

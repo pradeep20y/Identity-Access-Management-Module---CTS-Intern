@@ -18,5 +18,9 @@ public class AuditLog {
     private LocalDateTime timestamp;
 
     @Column(columnDefinition = "TEXT")
-    private String metadata;
+    private String input_metadata;
+
+    @Column(columnDefinition = "TEXT")
+    private String output_metadata;
+
 }

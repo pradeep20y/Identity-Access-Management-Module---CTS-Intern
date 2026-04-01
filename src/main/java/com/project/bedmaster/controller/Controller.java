@@ -1,6 +1,5 @@
 package com.project.bedmaster.controller;
 
-import com.project.bedmaster.annotation.AuditSignIn;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -43,7 +42,6 @@ public class Controller {
     }
 
     @PostMapping("/signin")
-    @AuditSignIn
     public ResponseEntity<?> authenticateUser(@RequestBody UserRequest loginRequest) {
         LoginResponse response = userService.authenticate(loginRequest);
         return ResponseEntity.ok(response);

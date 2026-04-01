@@ -1,21 +1,19 @@
 package com.project.bedmaster.controller;
 
 import java.util.List;
+import java.util.Map;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.project.bedmaster.dto.UserAdminPatchRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.*;
 
 import com.project.bedmaster.dto.UserRequest;
 import com.project.bedmaster.dto.UserResponse;
 import com.project.bedmaster.entity.User;
 import com.project.bedmaster.service.UserService;
-
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 @PreAuthorize("hasRole('ADMIN')")
 @RestController
@@ -34,6 +32,16 @@ public class AdminController {
     public User getUsers(@PathVariable Integer id) {
         return userService.getUser(id);
     }
+
+    @PatchMapping("/updateUserRole/{email}")
+    public ResponseEntity<?> patchUserByAdmin(
+            @PathVariable String email,
+            @RequestBody UserAdminPatchRequest patchRequest) throws JsonMappingException {
+        System.out.println("admin update patch");
+        UserResponse updated = userService.applyAdminPatch(email, patchRequest);
+        return ResponseEntity.ok(updated);
+    }
+
 
     @PostMapping("/createUsers")
     public UserResponse createUsers(@RequestBody UserRequest request) {

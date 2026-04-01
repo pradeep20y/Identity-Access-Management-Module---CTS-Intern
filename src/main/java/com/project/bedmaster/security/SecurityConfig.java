@@ -42,7 +42,7 @@ public class SecurityConfig {
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         http.exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler));
-        http.headers(headers -> headers.frameOptions(frameoptions -> frameoptions.sameOrigin()));
+//        http.headers(headers -> headers.frameOptions(frameoptions -> frameoptions.sameOrigin()));
 
         http.csrf(csrf -> csrf.disable());
         http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);

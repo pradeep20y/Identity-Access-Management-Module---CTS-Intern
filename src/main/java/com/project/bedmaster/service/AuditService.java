@@ -21,19 +21,14 @@ public class AuditService {
 
     @Async // Runs in background thread
 //    @Transactional(propagation = Propagation.REQUIRES_NEW) // Independent transaction
-    public void saveAuditLog(Long userId, String action, String resource, Map<String, Object> meta) {
+    public void saveAuditLog(Long userId, String action, String resource, String inp_meta,String out_meta) {
         AuditLog log = new AuditLog();
         log.setUserID(userId);
         log.setAction(action);
         log.setResource(resource);
         log.setTimestamp(LocalDateTime.now());
-
-        // Convert Map to JSON String (using Jackson)
-        try {
-            log.setMetadata(new ObjectMapper().writeValueAsString(meta));
-        } catch (JsonProcessingException e) {
-            log.setMetadata("Error encoding metadata");
-        }
+        log.setInput_metadata(inp_meta);
+        log.setOutput_metadata(out_meta);
 
         auditRepository.save(log);
     }
