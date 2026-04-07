@@ -23,3 +23,8 @@ HELP.md
 .mvn/
 mvnw
 mvnw.cmd
+
+# AI / Tool specific files
+.claude/
+.claude.json
+claude_config/
