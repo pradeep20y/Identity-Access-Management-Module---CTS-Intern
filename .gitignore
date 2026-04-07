@@ -1,0 +1,25 @@
+# Environment Variables (CRITICAL)
+.env
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+gen/
+
+# Compiled Java classes
+target/
+*.class
+
+# Log files
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Help and temporary files
+HELP.md
+.mvn/
+mvnw
+mvnw.cmd
