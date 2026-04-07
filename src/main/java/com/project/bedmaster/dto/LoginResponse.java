@@ -13,7 +13,7 @@ public class LoginResponse {
 
     private String jwtToken;
     private long userId;
-    private String Username;
+    private String username;
     private List<String> roles;
 
 }

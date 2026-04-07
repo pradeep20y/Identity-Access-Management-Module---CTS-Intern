@@ -10,6 +10,7 @@ import com.project.bedmaster.dto.UserAdminPatchRequest;
 import com.project.bedmaster.dto.UserRequest;
 import com.project.bedmaster.dto.UserResponse;
 import com.project.bedmaster.entity.User;
+import com.project.bedmaster.exception.UserNotFoundException;
 import com.project.bedmaster.jwt.JwtUtils;
 import com.project.bedmaster.repository.UserRepo;
 import jakarta.transaction.Transactional;
@@ -86,21 +87,26 @@ public class UserService {
 
     // --- READ (GET) ---
 
-    public List<User> getUser() {
-        return userRepo.findAll();
+    public List<UserResponse> getUser() {
+        List<User> user = userRepo.findAll();
+        return userRepo.findAll().stream()
+                .map(u -> new UserResponse(u.getName(), u.getRole(), u.getPhone(), u.getEmail()))
+                .collect(Collectors.toList());
     }
-    public UserResponse getEmail(String email) {
+    public UserResponse getUserByEmail(String email) {
         User existingUser = userRepo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
         return new UserResponse(existingUser.getName(), existingUser.getRole(), existingUser.getPhone(), existingUser.getEmail());
     }
-    public User getUser(Integer id) {
-        return userRepo.findById(id).orElse(null);
+    public UserResponse getUser(Long id) throws UserNotFoundException {
+        User user = userRepo.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
+        return new UserResponse(user.getName(), user.getRole(), user.getPhone(), user.getEmail());
     }
 
     // --- UPDATE (PUT / PATCH) ---
     @AuditStateChange(action = "STATE_UPDATE")
-    public UserResponse updateUsers(Integer id, UserRequest userRequest) {
+    public UserResponse updateUsers(Long id, UserRequest userRequest) {
         User existingUser = userRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id " + id));
 
@@ -131,7 +137,7 @@ public class UserService {
 
     // --- DELETE ---
     @AuditLog(action = "DELETE_USER")
-    public String deleteUsers(Integer id) {
+    public String deleteUsers(Long id) {
         if (userRepo.existsById(id)) {
             userRepo.deleteById(id);
             return "Success";

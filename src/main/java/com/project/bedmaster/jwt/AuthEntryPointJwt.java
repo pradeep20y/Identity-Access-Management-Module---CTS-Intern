@@ -37,7 +37,7 @@ public class AuthEntryPointJwt implements AuthenticationEntryPoint {
         body.put("status", HttpServletResponse.SC_UNAUTHORIZED);
         body.put("error", "unauthorized");
         body.put("message", authException.getMessage());
-        body.put("path", "hi" + request.getRequestURI());
+        body.put("path", request.getRequestURI());
 
         // Write JSON to response
         final ObjectMapper mapper = new ObjectMapper();

@@ -1,5 +1,6 @@
 package com.project.bedmaster.security;
 
+import com.project.bedmaster.jwt.JwtUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -24,12 +25,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private AuthEntryPointJwt unauthorizedHandler;
+    private final AuthEntryPointJwt unauthorizedHandler;
+    private final JwtUtils jwtUtils;
+    private final CustomUserDetailsService userDetailsService;
 
+    public SecurityConfig(AuthEntryPointJwt unauthorizedHandler,
+                          JwtUtils jwtUtils,
+                          CustomUserDetailsService userDetailsService) {
+        this.unauthorizedHandler = unauthorizedHandler;
+        this.jwtUtils = jwtUtils;
+        this.userDetailsService = userDetailsService;
+    }
     @Bean
     public AuthTokenFilter authenticationJwtTokenFilter() {
-        return new AuthTokenFilter();
+        return new AuthTokenFilter(jwtUtils,userDetailsService);
     }
 
     @Bean
@@ -42,21 +51,12 @@ public class SecurityConfig {
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         http.exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler));
-//        http.headers(headers -> headers.frameOptions(frameoptions -> frameoptions.sameOrigin()));
-
         http.csrf(csrf -> csrf.disable());
         http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
 
     }
-
-    /*
-     * @Bean
-     * public UserDetailsService userDetailsService() {
-     * return customUserDetailsService;
-     * }
-     */
 
     @Bean
     public PasswordEncoder passwordEncoder() {

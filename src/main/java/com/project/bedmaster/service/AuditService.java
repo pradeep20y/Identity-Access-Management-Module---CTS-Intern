@@ -1,34 +1,34 @@
 package com.project.bedmaster.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.bedmaster.entity.AuditLog;
 import com.project.bedmaster.repository.AuditRepository;
-import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 
 @Service
 public class AuditService {
 
-    @Autowired
-    private AuditRepository auditRepository;
+    private final AuditRepository auditRepository;
+
+    public AuditService(AuditRepository auditRepository) {
+        this.auditRepository = auditRepository;
+    }
 
     @Async // Runs in background thread
-//    @Transactional(propagation = Propagation.REQUIRES_NEW) // Independent transaction
-    public void saveAuditLog(Long userId, String action, String resource, String inp_meta,String out_meta) {
+    @Transactional(propagation = Propagation.REQUIRES_NEW) // Independent transaction
+    public void saveAuditLog(Long userId, String action, String resource, String inputMetadata, String outputMetadata) {
         AuditLog log = new AuditLog();
         log.setUserID(userId);
         log.setAction(action);
         log.setResource(resource);
         log.setTimestamp(LocalDateTime.now());
-        log.setInput_metadata(inp_meta);
-        log.setOutput_metadata(out_meta);
+        log.setInputMetadata(inputMetadata);
+        log.setOutputMetadata(outputMetadata);
 
         auditRepository.save(log);
     }

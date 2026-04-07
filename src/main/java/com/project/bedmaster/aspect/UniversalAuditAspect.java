@@ -96,7 +96,7 @@ public class UniversalAuditAspect {
         String email = (String) joinPoint.getArgs()[0];
 
         // 2. Fetch BEFORE state via service
-        UserResponse beforeState = userService.getEmail(email);
+        UserResponse beforeState = userService.getUserByEmail(email);
 
         // 3. Proceed with business logic
         Object result = joinPoint.proceed();

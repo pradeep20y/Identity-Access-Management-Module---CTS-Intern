@@ -2,6 +2,7 @@ package com.project.bedmaster.jwt;
 
 import java.io.IOException;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,15 +18,16 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@Component
+@Slf4j
 public class AuthTokenFilter extends OncePerRequestFilter {
 
-    @Autowired
-    private JwtUtils jwtUtils; // Utility class for JWT operations (parse, validate, generate)
+    private final JwtUtils jwtUtils;
+    private final CustomUserDetailsService userDetailsService;
 
-    @Autowired
-    private CustomUserDetailsService userDetailsService; // Service to load user information by username
-
+    public AuthTokenFilter(JwtUtils jwtUtils, CustomUserDetailsService userDetailsService) {
+        this.jwtUtils = jwtUtils;
+        this.userDetailsService = userDetailsService;
+    }
     /**
      * Filters each incoming HTTP request to process JWT authentication.
      * 
@@ -58,7 +60,6 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             // System.out.println("JWT: " + jwt);
             if (jwt != null && jwtUtils.validateJwtToken(jwt)) { // Step 2: Validate JWT
                 String username = jwtUtils.getUserNameFromJwtToken(jwt); // Step 3: Extract username
-                System.out.println(username + "rushhhhhhhhhhhhhh");
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username); // Step 4: Load UserDetails
                 // System.out.println("User Details :" + userDetails);
                 // Step 5: Create Authentication object with user details and roles
@@ -75,8 +76,8 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                 // SecurityContextHolder.getContext().getAuthentication());
             }
         } catch (Exception e) {
-            // Log any errors during JWT parsing, validation, or authentication setup
-            System.out.println(e.getMessage());
+            // CORRECTION #15: Replaced System.out.println with log.error.
+            log.error("Cannot set user authentication: {}", e.getMessage());
         }
 
         // Step 8: Continue filter chain to allow request to reach controller
@@ -96,8 +97,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
      *         c. Returns the token part after "Bearer ".
      */
     private String parseJwt(HttpServletRequest request) {
-        String jwt = jwtUtils.getJwtFromHeader(request);
-        return jwt;
+        return jwtUtils.getJwtFromHeader(request);
     }
 
 }

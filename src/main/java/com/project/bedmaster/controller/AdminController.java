@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.project.bedmaster.dto.UserAdminPatchRequest;
+import com.project.bedmaster.exception.UserNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,16 +21,19 @@ import com.project.bedmaster.service.UserService;
 @RequestMapping("/admin")
 public class AdminController {
 
-    @Autowired
-    public UserService userService;
+    private final UserService userService;
+
+    public AdminController(UserService userService) {
+        this.userService = userService;
+    }
 
     @GetMapping("/getUsers")
-    public List<User> getUsers() {
+    public List<UserResponse> getUsers() {
         return userService.getUser();
     }
 
-    @GetMapping("/getUsers/id")
-    public User getUsers(@PathVariable Integer id) {
+    @GetMapping("/getUsers/{id}")
+    public UserResponse getUsers(@PathVariable Long id) throws UserNotFoundException {
         return userService.getUser(id);
     }
 
@@ -48,13 +52,13 @@ public class AdminController {
         return userService.signup(request);
     }
 
-    @PostMapping("/updateUsers/{id}")
-    public UserResponse updateUsers(@PathVariable Integer id, @RequestBody UserRequest request) {
+    @PutMapping("/updateUsers/{id}")
+    public UserResponse updateUsers(@PathVariable Long id, @RequestBody UserRequest request) {
         return userService.updateUsers(id, request);
     }
 
-    @PostMapping("/deleteUsers/{id}")
-    public String deleteUsers(@PathVariable Integer id) {
+    @DeleteMapping("/deleteUsers/{id}")
+    public String deleteUsers(@PathVariable Long id) {
         return userService.deleteUsers(id);
     }
 
